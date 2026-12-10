@@ -35,8 +35,8 @@ src('Tarih / finansman','2027/28 AB dışı çağrı, ücret ve burs şartları 
 program('bolzano','Free University of Bozen-Bolzano','Computing for Data Science MSc','İtalya','','2027/28 · çağrı doğrulanacak','Akademik koşullar kontrol edilmeli','B2 · sonradan sunma varsayılmadı','Önceki sayfa yaklaşık €1.200/yıl','2027/28 burs fırsatları araştırılacak',[
 src('Program / koşullar','İlgili lisans ve B2. Not eşiğinin altında mülakat yolu belirtiliyor.','https://www.unibz.it/en/faculties/engineering/master-computing-data-science','confirmed','2026 tarihleri mevcut; 2027 için yeniden teyit.','2026/27'),
 src('Tarih / ücret / burs','2027/28 çağrı ve mali koşullar teyit edilecek.','https://www.unibz.it/en/faculties/engineering/master-computing-data-science','uncertain','Önceki yıl ücreti güncel yıl garantisi değildir.','2026/27')],{fitNote:'Ders, not ve dil koşulları resmi program sayfasından kontrol edilmeli.'}),
-program('passau','University of Passau','Artificial Intelligence Engineering MSc','Almanya','2026-12-15','Yaz 2027 · AB dışı başvuru','Akademik koşullar kontrol edilmeli','B2 başvuruda; 1. yıl sonu Almanca A1','Öğrenim ücreti yok; dönem katkısı var','DAAD / üniversite desteği ayrıca araştırılacak',[
-src('Son tarih','15 Aralık 2026 · Yaz 2027.','https://www.uni-passau.de/en/academic-calendar','confirmed','','Yaz 2027'),
+program('passau','University of Passau','Artificial Intelligence Engineering MSc','Almanya','2027-05-31','Kış 2027/28 · uni-assist; yıllık takvim, teyit gerekli','Akademik koşullar kontrol edilmeli','B2 başvuruda; 1. yıl sonu Almanca A1','Öğrenim ücreti yok; dönem katkısı var','DAAD / üniversite desteği ayrıca araştırılacak',[
+src('Başvuru dönemi','Kış dönemi: uni-assist 1 Nisan–31 Mayıs; doğrudan başvuru 15 Nisan–31 Mayıs. 2027/28 çağrısı ayrıca teyit edilmeli.','https://www.uni-passau.de/en/msc-ai-eng/','uncertain','Yıllık resmî takvim 2027/28 dönemi için eşleştirildi; belgeler ve uni-assist ücreti son tarihe kadar ulaşmalı.','Kış 2027/28'),
 src('Akademik / ücret','120 ECTS CS+matematik; 35 matematik/teorik CS, 40 CS. Alman notu ≤2.7 veya ilk %70. Öğrenim ücreti yok.','https://www.uni-passau.de/en/msc-ai-eng','confirmed','Resmi dönüşüm ve ECTS kontrolü gerekli. Tez/proje özeti + tam metin bağlantısı hazırlanmalı.'),
 src('Dil kanıtı','B2 kanıtı başvuru sırasında istenir.','https://www.uni-passau.de/en/msc-ai-eng/faq-msc-aie','confirmed','Padua’nın sonradan belge kuralı burada geçerli kabul edilmedi.')],{link:'https://www.uni-passau.de/en/apply/apply-with-intl-qualifications',fitNote:'Ders, not ve dil koşulları resmi program sayfasından kontrol edilmeli.'}),
 program('hildesheim','University of Hildesheim','Data Analytics MSc','Almanya','2026-12-15','Yaz 2027 · yıllık takvimden, teyit gerekli','Akademik koşullar kontrol edilmeli','IELTS ≥6 veya kabul edilen eşdeğer','Öğrenim ücreti yok; dönem katkısı var','DAAD / yerel destek araştırılacak',[
@@ -77,7 +77,28 @@ const complete=p=>p.documents.filter(x=>x.done).length;
 const safeurl=u=>{try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?H(x.href):'#'}catch{return '#'}};
 const link=(u,t)=>`<a href="${safeurl(u)}" target="_blank" rel="noopener noreferrer">${H(t)}</a>`;
 const head=(eyebrow,title,sub,actions='')=>`<div class="page-title"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="subtitle">${sub}</p></div><div class="actions">${actions}</div></div>`;
-function applyClosedApplications(){}
+function applyClosedApplications(){
+ if(state.migrations?.passauWinter2027)return;
+ const p=state.programs.find(x=>x.id==='passau');
+ if(p){
+  p.opens='2027-04-01';p.deadline='2027-05-31';p.round='Kış 2027/28 · uni-assist; yıllık takvim, teyit gerekli';p.deadlineVerification='uncertain';
+  p.sources=p.sources.filter(s=>!['Son tarih','Başvuru dönemi'].includes(s.field)&&!(s.field==='Başvuru takvimi'&&/uni-passau\.de/.test(s.url)));
+  p.sources.unshift({...src('Başvuru dönemi','Kış dönemi: uni-assist 1 Nisan–31 Mayıs; doğrudan başvuru 15 Nisan–31 Mayıs. 2027/28 çağrısı ayrıca teyit edilmeli.','https://www.uni-passau.de/en/msc-ai-eng/','uncertain','Yıllık resmî takvim 2027/28 dönemi için eşleştirildi; belgeler ve uni-assist ücreti son tarihe kadar ulaşmalı.','Kış 2027/28'),checked:'2026-12-10'});
+ }
+ for(const t of state.tasks){
+  if(t.program!=='passau'||t.done||!t.due||t.due>='2027-03-01')continue;
+  const shifted=new Date(t.due+'T12:00:00Z');shifted.setUTCDate(shifted.getUTCDate()+167);
+  t.due=t.id==='t7'?'2027-04-15':shifted.toISOString().slice(0,10);
+ }
+ const planned=[
+  ['passau-2027-call','Passau 2027/28 çağrısını ve başvuru yolunu yeniden doğrula','2027-04-01'],
+  ['passau-2027-ects','Passau için ECTS ve not dönüşümünü kontrol et','2027-04-15'],
+  ['passau-2027-docs','Passau başvuru belgelerini ve B2 dil kanıtını hazırla','2027-05-07'],
+  ['passau-2027-submit','Passau başvurusunu ve varsa uni-assist ödemesini tamamla','2027-05-20']
+ ];
+ for(const [id,text,due] of planned){if(id==='passau-2027-ects'&&state.tasks.some(t=>t.id==='t7'))continue;if(!state.tasks.some(t=>t.id===id))state.tasks.push({id,text,program:'passau',due,done:false})}
+ state.migrations={...(state.migrations||{}),passauWinter2027:true};save();
+}
 
 
 
@@ -148,7 +169,7 @@ const bolognaCall='https://corsi.unibo.it/s/3387/p/en/enrolling-new/call-for-adm
 const rounds={
  'sheet-2':['2026-12-10','2027-01-15','Yaz dönemi · yıllık takvime göre Kasım ayında açılır','https://www.intl.kit.edu/guests/7392.php'],
  'sheet-15':['2027-06-01','2027-07-15','Güz · yıllık bölüm takvimi',sheetOfficialLinks[15]],
- passau:['2026-11-01','2026-12-15','Yaz 2027 · uni-assist','https://www.uni-passau.de/en/academic-calendar'],
+ passau:['2027-04-01','2027-05-31','Kış 2027/28 · uni-assist; yıllık takvim, teyit gerekli','https://www.uni-passau.de/en/msc-ai-eng/'],
  hildesheim:['2026-09-19','2026-12-15','Yaz · yıllık AB dışı takvim','https://www.ismll.uni-hildesheim.de/da/index_en.html'],
  'sheet-13':['2026-12-10','2026-12-15','AB dışı · Kasım ilk yarısında açıldı · 23.59 Bochum',sheetOfficialLinks[13]],
  'sheet-17':['2026-10-15','2026-12-15','Ön kabul',sheetOfficialLinks[17]],
@@ -183,7 +204,7 @@ function installBoard(){
   if(w){
    const original=importedSheetRows.find(r=>'sheet-'+r[0]===p.id);
    const mayUpdate=!p.deadline||p.deadline===w[1]||original&&p.deadline===original[12];
-   p.opens=w[0]; if(mayUpdate){p.deadline=w[1];p.deadlineVerification='confirmed';p.round=w[2]}
+   p.opens=w[0]; if(mayUpdate){p.deadline=w[1];p.deadlineVerification=p.id==='passau'?'uncertain':'confirmed';p.round=w[2]}
    p.sources.push({...src('Başvuru takvimi',w[2]+' · '+(p.id==='sheet-13'?'Kasım ilk yarısı':p.id==='sheet-2'?'Kasım':date(w[0]))+' – '+date(w[1]),w[3]),checked:boardChecked});
   }
   if(officialDocs[p.id]){
